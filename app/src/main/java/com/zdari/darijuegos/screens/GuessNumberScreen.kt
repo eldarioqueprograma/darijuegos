@@ -15,6 +15,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,10 +40,9 @@ fun GuessNumberScreen(navController: NavController) {
                     containerColor = Color(0xFF7B1FA2)
                 ),
                 navigationIcon = {
-                    // Usamos un botón de texto simple en lugar de Iconos para evitar errores de librerías
-                    TextButton(onClick = { navController.navigateUp() }) {
-                        Text("<-", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    }
+                    IconButton(onClick = { navController.navigateUp() }) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
+                }
                 },
                 actions = {
                     TextButton(onClick = { 
@@ -162,5 +163,6 @@ fun GuessNumberScreen(navController: NavController) {
         }
     }
 }
+
 
 

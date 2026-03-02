@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.ui.draw.scale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,8 +52,8 @@ fun MemoryGameScreen(navController: NavController) {
                     containerColor = Color(0xFF388E3C)
                 ),
                 navigationIcon = {
-                    TextButton(onClick = { navController.navigateUp() }) {
-                        Text("<-", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
                     }
                 },
                 actions = {
@@ -337,3 +339,4 @@ fun generateCards(): List<MemoryCardData> {
     val emojis = listOf("🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼")
     return (emojis + emojis).shuffled().map { MemoryCardData(it) }
 }
+

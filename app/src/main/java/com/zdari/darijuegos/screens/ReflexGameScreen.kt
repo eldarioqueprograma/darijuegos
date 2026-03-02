@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.*
 import kotlin.random.Random
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,8 +46,8 @@ fun ReflexGameScreen(navController: NavController) {
                 title = { Text("⚡ Reflejos", fontWeight = FontWeight.Bold, color = Color.White) },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color(0xFF6200EE)),
                 navigationIcon = {
-                    TextButton(onClick = { navController.popBackStack() }) {
-                        Text("<-", color = Color.White, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
                     }
                 }
             )
@@ -123,3 +125,4 @@ fun ScoreCardReflex(title: String, value: String, color: Color) {
         }
     }
 }
+
