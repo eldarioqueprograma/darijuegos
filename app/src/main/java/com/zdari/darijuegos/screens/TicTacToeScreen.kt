@@ -17,6 +17,8 @@ import androidx.navigation.NavController
 import androidx.compose.ui.draw.scale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,8 +47,8 @@ fun TicTacToeScreen(navController: NavController) {
                     containerColor = Color(0xFF1976D2)
                 ),
                 navigationIcon = {
-                    TextButton(onClick = { navController.navigateUp() }) {
-                        Text("<-", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
                     }
                 },
                 actions = {
@@ -301,3 +303,4 @@ fun generateHintText(board: Array<Array<String?>>, p: String): String {
     if (board[1][1] == null) return "El centro es clave"
     return "Busca una esquina"
 }
+

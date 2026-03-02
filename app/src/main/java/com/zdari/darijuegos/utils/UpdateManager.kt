@@ -15,34 +15,46 @@ class UpdateManager(private val context: Context) {
 
     private val repoUrl = "https://api.github.com/repos/eldarioqueprograma/darijuegos/releases/latest"
 
-    /**
-     * Compara la versión actual con la de GitHub Releases.
-     * Devuelve la URL de descarga del APK si hay una actualización.
-     */
-    suspend fun checkForUpdates(currentVersion: String): String? {
+    data class UpdateInfo(
+        val tagName: String,
+        val downloadUrl: String,
+    )
+
+    suspend fun checkForUpdates(currentVersion: String): UpdateInfo? {
         return withContext(Dispatchers.IO) {
             try {
-                val url = URL(repoUrl)
-                val connection = url.openConnection() as HttpURLConnection
-                connection.requestMethod = "GET"
-                connection.setRequestProperty("Accept", "application/vnd.github.v3+json")
+                val connection = (URL(repoUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "Darijuegos-Updater")
+                    connectTimeout = 10_000
+                    readTimeout = 10_000
+                }
 
-                if (connection.responseCode == 200) {
-                    val json = connection.inputStream.bufferedReader().readText()
-                    val release = JSONObject(json)
-                    val latestTag = release.getString("tag_name")
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                    return@withContext null
+                }
 
-                    // Solo devolvemos URL si la versión de GitHub es distinta a la actual
-                    if (latestTag != currentVersion) {
-                        val assets = release.getJSONArray("assets")
-                        for (i in 0 until assets.length()) {
-                            val asset = assets.getJSONObject(i)
-                            if (asset.getString("name").endsWith(".apk")) {
-                                return@withContext asset.getString("browser_download_url")
-                            }
-                        }
+                val json = connection.inputStream.bufferedReader().use { it.readText() }
+                val release = JSONObject(json)
+                val latestTag = release.optString("tag_name")
+
+                if (latestTag.isBlank() || compareVersions(latestTag, currentVersion) <= 0) {
+                    return@withContext null
+                }
+
+                val assets = release.optJSONArray("assets") ?: return@withContext null
+                for (i in 0 until assets.length()) {
+                    val asset = assets.getJSONObject(i)
+                    val name = asset.optString("name")
+                    if (name.endsWith(".apk", ignoreCase = true)) {
+                        return@withContext UpdateInfo(
+                            tagName = latestTag,
+                            downloadUrl = asset.getString("browser_download_url")
+                        )
                     }
                 }
+
                 null
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -51,17 +63,21 @@ class UpdateManager(private val context: Context) {
         }
     }
 
-    /**
-     * Descarga el APK en la caché y lanza el instalador.
-     */
     suspend fun downloadAndInstall(downloadUrl: String) {
         withContext(Dispatchers.IO) {
             try {
-                val url = URL(downloadUrl)
-                val connection = url.openConnection() as HttpURLConnection
-                val apkFile = File(context.cacheDir, "update.apk")
+                val connection = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    setRequestProperty("User-Agent", "Darijuegos-Updater")
+                    connectTimeout = 15_000
+                    readTimeout = 30_000
+                }
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                    return@withContext
+                }
 
-                url.openStream().use { input ->
+                val apkFile = File(context.cacheDir, "update.apk")
+                connection.inputStream.use { input ->
                     apkFile.outputStream().use { output ->
                         input.copyTo(output)
                     }
@@ -88,5 +104,29 @@ class UpdateManager(private val context: Context) {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(intent)
+    }
+
+    private fun compareVersions(remote: String, local: String): Int {
+        val remoteParts = normalizeVersion(remote)
+        val localParts = normalizeVersion(local)
+        val maxSize = maxOf(remoteParts.size, localParts.size)
+
+        for (i in 0 until maxSize) {
+            val r = remoteParts.getOrElse(i) { 0 }
+            val l = localParts.getOrElse(i) { 0 }
+            if (r != l) {
+                return r.compareTo(l)
+            }
+        }
+        return 0
+    }
+
+    private fun normalizeVersion(raw: String): List<Int> {
+        return raw
+            .trim()
+            .removePrefix("v")
+            .split('.', '-', '_')
+            .mapNotNull { token -> token.filter(Char::isDigit).toIntOrNull() }
+            .ifEmpty { listOf(0) }
     }
 }

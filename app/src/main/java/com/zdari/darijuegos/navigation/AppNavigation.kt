@@ -11,6 +11,12 @@ import com.zdari.darijuegos.screens.GuessNumberScreen
 import com.zdari.darijuegos.screens.RockPaperScissorsScreen
 import com.zdari.darijuegos.screens.TicTacToeScreen
 import com.zdari.darijuegos.screens.ReflexGameScreen
+import com.zdari.darijuegos.screens.MathGameScreen
+import com.zdari.darijuegos.screens.ImpostorGameScreen
+import com.zdari.darijuegos.screens.CoinFlipScreen
+import com.zdari.darijuegos.screens.WordScrambleScreen
+import com.zdari.darijuegos.screens.FastTapScreen
+import com.zdari.darijuegos.screens.HigherLowerScreen
 
 @Composable
 fun AppNavigation() {
@@ -37,6 +43,24 @@ fun AppNavigation() {
         }
         composable(AppScript.ReflexGame.route) {
             ReflexGameScreen(navController)
+        }
+        composable(AppScript.MathGame.route) {
+            MathGameScreen(navController)
+        }
+        composable(AppScript.ImpostorGame.route) {
+            ImpostorGameScreen(navController)
+        }
+        composable(AppScript.CoinFlipGame.route) {
+            CoinFlipScreen(navController)
+        }
+        composable(AppScript.WordScrambleGame.route) {
+            WordScrambleScreen(navController)
+        }
+        composable(AppScript.FastTapGame.route) {
+            FastTapScreen(navController)
+        }
+        composable(AppScript.HigherLowerGame.route) {
+            HigherLowerScreen(navController)
         }
     }
 }

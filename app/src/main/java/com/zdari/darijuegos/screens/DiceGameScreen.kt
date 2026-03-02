@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.navigation.NavController
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zdari.darijuegos.R
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,8 +36,8 @@ fun DiceGameScreen(navController: NavController) {
                     Text("🎲 Juego del Dado", fontWeight = FontWeight.Bold, color = Color.White)
                 },
                 navigationIcon = {
-                    TextButton(onClick = { navController.navigateUp() }) {
-                        Text("<-", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -167,3 +170,4 @@ fun DadoAnimacion(numero: Int) {
             .clip(RoundedCornerShape(16.dp))
     )
 }
+
